@@ -7,14 +7,56 @@ const $ = (id) => document.getElementById(id);
 
 /* ---------- 进度存取 ---------- */
 let state = load();
+
+/* 题目存档键:按题干+选项内容哈希(FNV-1a),数据重排、增删后旧答案不会错位 */
+function hash(str) {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < str.length; i++) {
+    h ^= str.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return (h >>> 0).toString(36);
+}
+function quizKey(qz) { return `q${hash(JSON.stringify([qz.q, qz.opts]))}`; }
+/* 旧版位置键(day-si-qi)迁移到内容哈希键,保住已有的作答记录 */
+function migrateQuiz(raw) {
+  const out = {};
+  for (const [k, v] of Object.entries(raw)) {
+    if (!Number.isInteger(v)) continue;
+    if (k.startsWith("q")) { out[k] = v; continue; }
+    const m = /^(\d+)-(\d+)-(\d+)$/.exec(k);
+    if (!m) continue;
+    const [, day, si, qi] = m.map(Number);
+    const sec = DAYS[day]?.s[si];
+    const qz = sec?.k === "quiz" ? sec.items[qi] : null;
+    if (qz) out[quizKey(qz)] = v;
+  }
+  return out;
+}
 function load() {
   try {
     const s = JSON.parse(localStorage.getItem(KEY));
-    if (s && Array.isArray(s.done)) return s;
+    if (s && Array.isArray(s.done)) {
+      /* 逐字段归一化:旧版本或被改坏的存档不能让整页渲染失败 */
+      return {
+        done: [...new Set(s.done.filter((i) => Number.isInteger(i) && i >= 0 && i < DAYS.length))],
+        lock: s.lock !== false,
+        quiz: s.quiz && typeof s.quiz === "object" ? migrateQuiz(s.quiz) : {},
+      };
+    }
   } catch { /* 忽略损坏数据,使用默认状态 */ }
   return { done: [], lock: true, quiz: {} };
 }
-function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+/* 隐私模式/禁用存储时 setItem 会抛错,不能让“完成今日学习”静默失败 */
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    toast("⚠️ 进度保存失败:浏览器禁用了本地存储");
+    return false;
+  }
+}
 function isDone(i) { return state.done.includes(i); }
 
 /* 当天推荐:第一个未完成的天 */
@@ -39,7 +81,7 @@ function showHome() {
   $("pageTitle").textContent = "高级操作系统";
   $("pageSub").textContent = "15 天渐进式学习";
   renderHome();
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function showDay(i) {
@@ -50,9 +92,9 @@ function showDay(i) {
   $("btnBack").hidden = false;
   const d = DAYS[i];
   $("pageTitle").textContent = `Day ${i + 1} · ${d.t}`;
-  $("pageSub").textContent = `第 ${i + 1} / 15 天`;
+  $("pageSub").textContent = `第 ${i + 1} / ${DAYS.length} 天`;
   renderDay(i);
-  window.scrollTo(0, 0);
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 /* ---------- 首页渲染 ---------- */
@@ -102,7 +144,7 @@ function renderDay(i) {
   $("dayGoal").textContent = d.g;
 
   const frag = document.createDocumentFragment();
-  d.s.forEach((sec, si) => {
+  d.s.forEach((sec) => {
     const wrap = document.createElement("div");
     wrap.className = "section";
     const head = document.createElement("div");
@@ -115,7 +157,7 @@ function renderDay(i) {
 
     if (sec.k === "cards") wrap.append(buildCards(sec));
     else if (sec.k === "qa") wrap.append(...buildQA(sec));
-    else wrap.append(...buildQuiz(i, si, sec));
+    else wrap.append(buildQuizSection(sec));
     frag.append(wrap);
   });
   $("daySections").replaceChildren(frag);
@@ -157,7 +199,7 @@ function buildCards(sec) {
     btn.type = "button";
     btn.className = "flip";
     btn.setAttribute("aria-pressed", "false");
-    btn.setAttribute("aria-label", `概念卡片:${c.term},点击显示答案`);
+    /* 不设 aria-label:它会覆盖内容,导致读屏软件永远读不到答案 */
     const inner = document.createElement("span");
     inner.className = "flip-inner";
     inner.innerHTML =
@@ -194,13 +236,36 @@ function buildQA(sec) {
   });
 }
 
-function buildQuiz(day, si, sec) {
-  return sec.items.map((qz, qi) => {
-    const key = `${day}-${si}-${qi}`;
+/* 测验小节:题目列表 + “重做本节测验”按钮(只清本节,不影响其它小节与天数进度) */
+function buildQuizSection(sec) {
+  const frag = document.createDocumentFragment();
+  const list = document.createElement("div");
+  list.className = "quiz-list";
+  list.append(...buildQuiz(sec));
+  const redo = document.createElement("button");
+  redo.type = "button";
+  redo.className = "btn-ghost btn-redo";
+  redo.textContent = "重做本节测验";
+  redo.disabled = !sec.items.some((qz) => state.quiz[quizKey(qz)] !== undefined);
+  redo.addEventListener("click", () => {
+    sec.items.forEach((qz) => { delete state.quiz[quizKey(qz)]; });
+    save();
+    list.replaceChildren(...buildQuiz(sec));
+    redo.disabled = true;
+    toast("已清空本节作答,可以重新作答");
+  });
+  frag.append(list, redo);
+  return frag;
+}
+
+function buildQuiz(sec) {
+  return sec.items.map((qz) => {
+    const key = quizKey(qz);
     const answered = state.quiz[key] !== undefined;
     const box = document.createElement("div");
     box.className = "quiz" + (answered ? " answered" : "");
     box.dataset.key = key;
+    box.dataset.ans = qz.ans; /* 判分直接读 DOM,不再靠位置反查题目 */
     const q = document.createElement("p");
     q.className = "quiz-q";
     q.textContent = qz.q;
@@ -251,22 +316,23 @@ function answerQuiz(quizEl, optEl) {
   const key = quizEl.dataset.key;
   if (state.quiz[key] !== undefined) return; /* 已答过,只读 */
   const oi = Number(optEl.dataset.oi);
+  const ans = Number(quizEl.dataset.ans);
   state.quiz[key] = oi;
   save();
-  const [day, si, qi] = key.split("-").map(Number);
-  const q = DAYS[day].s[si].items[qi];
   quizEl.querySelectorAll(".opt").forEach((o, i) => {
-    if (i === q.ans) o.classList.add("correct");
+    if (i === ans) o.classList.add("correct");
     else if (i === oi) o.classList.add("wrong");
   });
   quizEl.classList.add("answered");
-  if (oi === q.ans) toast("回答正确!");
+  const redo = quizEl.closest(".section")?.querySelector(".btn-redo");
+  if (redo) redo.disabled = false;
+  if (oi === ans) toast("回答正确!");
 }
 
 function completeDay(i) {
   if (!isDone(i)) {
     state.done.push(i);
-    save();
+    if (!save()) { state.done.pop(); return; }
     toast(`🎉 Day ${i + 1} 完成!进度已保存`);
   }
   if (i < DAYS.length - 1) showDay(i + 1);
@@ -300,8 +366,11 @@ $("lockToggle").addEventListener("change", (e) => {
 
 /* 重置:原生 <dialog> 取代 window.confirm */
 const resetDialog = $("resetDialog");
-$("btnReset").addEventListener("click", () => resetDialog.showModal());
-$("resetCancel").addEventListener("click", () => resetDialog.close());
+$("btnReset").addEventListener("click", () => {
+  resetDialog.returnValue = ""; /* 必须清掉上一次的返回值,否则取消/Esc 会再次误重置 */
+  resetDialog.showModal();
+});
+$("resetCancel").addEventListener("click", () => resetDialog.close("cancel"));
 resetDialog.addEventListener("close", () => {
   if (resetDialog.returnValue !== "confirm") return;
   state = { done: [], lock: state.lock, quiz: {} };
@@ -309,14 +378,13 @@ resetDialog.addEventListener("close", () => {
   if (view === "day") showHome(); else renderHome();
   toast("已重置全部进度");
 });
-$("resetConfirm").addEventListener("click", () => {
-  resetDialog.returnValue = "confirm";
-  resetDialog.close();
-});
+$("resetConfirm").addEventListener("click", () => resetDialog.close("confirm"));
 
 /* 键盘:左右切换天 */
 document.addEventListener("keydown", (e) => {
-  if (view !== "day" || e.target.closest("input, textarea")) return;
+  if (view !== "day" || resetDialog.open) return;
+  if (e.altKey || e.ctrlKey || e.metaKey) return; /* 不抢浏览器的 Alt+← 后退等快捷键 */
+  if (e.target instanceof Element && e.target.closest("input, textarea, select")) return;
   if (e.key === "ArrowLeft" && curDay > 0) showDay(curDay - 1);
   if (e.key === "ArrowRight" && curDay < DAYS.length - 1) showDay(curDay + 1);
 });

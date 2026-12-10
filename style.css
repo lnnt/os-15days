@@ -28,6 +28,8 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
+/* 作者样式优先于 UA 的 [hidden],组件自带 display 时必须显式压回,否则 hidden 失效 */
+[hidden] { display: none !important; }
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
@@ -114,8 +116,13 @@ button { font: inherit; color: inherit; }
 
 /* ---------- 设置 ---------- */
 .settings { margin-top: 22px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
-.switch-row { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
-.switch-row input { display: none; }
+.switch-row { position: relative; display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+/* 视觉隐藏但保留可聚焦与可访问性(display:none 会让开关无法用键盘操作) */
+.switch-row input {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.switch-row input:focus-visible + .switch { outline: 2px solid var(--primary); outline-offset: 2px; }
 .switch {
   width: 42px; height: 24px; border-radius: 999px; background: var(--lock);
   position: relative; transition: background .2s; flex: none;
@@ -151,17 +158,18 @@ button { font: inherit; color: inherit; }
 
 /* 卡片翻转(语义 button) */
 .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 10px; }
-.flip { min-width: 0; perspective: 900px; cursor: pointer; background: none; border: none; padding: 0; text-align: left; }
+.flip { min-width: 0; perspective: 900px; cursor: pointer; background: none; border: none; padding: 0; text-align: left; border-radius: var(--radius); }
+/* 两面叠在同一个网格单元:容器高度 = 较高那一面,长答案不再被裁切 */
 .flip-inner {
-  display: block; position: relative; width: 100%; min-height: 120px; transform-style: preserve-3d;
+  display: grid; width: 100%; min-height: 120px; transform-style: preserve-3d;
   transition: transform .45s cubic-bezier(.4, .2, .2, 1);
 }
 .flip[aria-pressed="true"] .flip-inner { transform: rotateY(180deg); }
 .flip-face {
-  position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden;
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 14px; display: flex; flex-direction: column; justify-content: center;
-  box-shadow: var(--shadow); overflow: auto;
+  box-shadow: var(--shadow); overflow-wrap: anywhere;
 }
 .flip-front .term { font-weight: 700; font-size: 15px; color: var(--primary); }
 .flip-front .hint { margin-top: 8px; font-size: 11px; color: var(--muted); }
@@ -188,11 +196,12 @@ button { font: inherit; color: inherit; }
   overflow: hidden; min-height: 0;
   font-size: 13.5px; white-space: pre-line;
   border-top: 1px dashed transparent;
+  /* 折叠时移出无障碍树,展开动画期间保持可见 */
+  visibility: hidden; transition: visibility 0s .35s;
 }
-.qa.open .qa-a-inner { border-top-color: var(--border); padding: 12px 16px 14px 34px; margin-top: 0; }
-.qa code, .flip-back code, .quiz-explain code {
-  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px;
-  background: var(--primary-soft); color: var(--primary); padding: 1px 6px; border-radius: 6px;
+.qa.open .qa-a-inner {
+  border-top-color: var(--border); padding: 12px 16px 14px 34px; margin-top: 0;
+  visibility: visible; transition-delay: 0s;
 }
 
 /* 测验 */
@@ -206,14 +215,16 @@ button { font: inherit; color: inherit; }
   transition: border-color .15s, background .15s;
 }
 .opt:hover { border-color: var(--primary); }
-.opt.correct { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--card)); font-weight: 600; }
-.opt.wrong { border-color: var(--danger); background: color-mix(in srgb, var(--danger) 12%, var(--card)); }
+.opt.correct { border-color: var(--accent); background: var(--primary-soft); background: color-mix(in srgb, var(--accent) 14%, var(--card)); font-weight: 600; }
+.opt.wrong { border-color: var(--danger); background: var(--primary-soft); background: color-mix(in srgb, var(--danger) 12%, var(--card)); }
 .quiz-explain {
   margin-top: 10px; font-size: 13px; color: var(--muted); white-space: pre-line;
   border-left: 3px solid var(--accent); padding-left: 10px; display: none;
 }
 .quiz.answered .quiz-explain { display: block; }
 .quiz.answered .opt { cursor: default; }
+.btn-redo { margin-top: 12px; }
+.btn-redo:disabled { opacity: .4; cursor: default; }
 
 /* 每日底部 */
 .day-actions { margin: 26px 0 8px; text-align: center; }

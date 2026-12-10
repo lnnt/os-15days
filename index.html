@@ -20,8 +20,8 @@
     </div>
     <div class="progress-ring" id="progressRing" role="img" aria-label="总进度 0%">
       <svg viewBox="0 0 36 36">
-        <circle class="ring-bg" cx="18" cy="18" r="15.9"/>
-        <circle class="ring-fg" id="ringFg" cx="18" cy="18" r="15.9"/>
+        <circle class="ring-bg" cx="18" cy="18" r="15.9" pathLength="100"/>
+        <circle class="ring-fg" id="ringFg" cx="18" cy="18" r="15.9" pathLength="100"/>
       </svg>
       <span id="ringText">0%</span>
     </div>
@@ -67,8 +67,8 @@
 
 <p id="toast" class="toast" role="status" aria-live="polite" hidden></p>
 
-<dialog id="resetDialog" class="modal">
-  <h2>重置进度</h2>
+<dialog id="resetDialog" class="modal" aria-labelledby="resetTitle">
+  <h2 id="resetTitle">重置进度</h2>
   <p>确定重置全部学习进度吗?此操作不可恢复。</p>
   <div class="modal-actions">
     <button id="resetCancel" class="btn-ghost" type="button">取消</button>
