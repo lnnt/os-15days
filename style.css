@@ -158,7 +158,8 @@ button { font: inherit; color: inherit; }
 
 /* 卡片翻转(语义 button) */
 .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 10px; }
-.flip { min-width: 0; perspective: 900px; cursor: pointer; background: none; border: none; padding: 0; text-align: left; border-radius: var(--radius); }
+/* display:grid 让 inner 撑满被网格拉伸的按钮,否则矮卡会垂直居中悬在行中间 */
+.flip { display: grid; min-width: 0; perspective: 900px; cursor: pointer; background: none; border: none; padding: 0; text-align: left; border-radius: var(--radius); }
 /* 两面叠在同一个网格单元:容器高度 = 较高那一面,长答案不再被裁切 */
 .flip-inner {
   display: grid; width: 100%; min-height: 120px; transform-style: preserve-3d;
@@ -196,12 +197,14 @@ button { font: inherit; color: inherit; }
   overflow: hidden; min-height: 0;
   font-size: 13.5px; white-space: pre-line;
   border-top: 1px dashed transparent;
+  /* 纵向 padding 随展开同步过渡,避免收起瞬间内容跳动;横向 padding 不影响 0fr 折叠 */
+  padding: 0 16px 0 34px;
   /* 折叠时移出无障碍树,展开动画期间保持可见 */
-  visibility: hidden; transition: visibility 0s .35s;
+  visibility: hidden; transition: visibility 0s .35s, padding .35s ease;
 }
 .qa.open .qa-a-inner {
-  border-top-color: var(--border); padding: 12px 16px 14px 34px; margin-top: 0;
-  visibility: visible; transition-delay: 0s;
+  border-top-color: var(--border); padding: 12px 16px 14px 34px;
+  visibility: visible; transition: visibility 0s, padding .35s ease;
 }
 
 /* 测验 */
@@ -255,6 +258,8 @@ button { font: inherit; color: inherit; }
 @starting-style {
   .modal[open] { opacity: 0; transform: translateY(14px) scale(.96); }
 }
+/* 关闭时的目标态:没有它,allow-discrete 只是延迟消失,不会有淡出动画 */
+.modal:not([open]) { opacity: 0; transform: translateY(14px) scale(.96); }
 .modal::backdrop { background: rgba(0, 0, 0, .45); backdrop-filter: blur(2px); }
 .modal h2 { font-size: 17px; margin-bottom: 6px; }
 .modal p { font-size: 14px; color: var(--muted); }
