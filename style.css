@@ -156,26 +156,42 @@ button { font: inherit; color: inherit; }
 .section-head h3 { font-size: 16px; font-weight: 700; }
 .section-head em { font-style: normal; font-size: 12px; color: var(--muted); }
 
-/* 卡片翻转(语义 button) */
-.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 10px; }
-/* display:grid 让 inner 撑满被网格拉伸的按钮,否则矮卡会垂直居中悬在行中间 */
-.flip { display: grid; min-width: 0; perspective: 900px; cursor: pointer; background: none; border: none; padding: 0; text-align: left; border-radius: var(--radius); }
-/* 两面叠在同一个网格单元:容器高度 = 较高那一面,长答案不再被裁切 */
-.flip-inner {
-  display: grid; width: 100%; min-height: 120px; transform-style: preserve-3d;
-  transition: transform .45s cubic-bezier(.4, .2, .2, 1);
+/* 名词词条(紧凑展开式:收起只占一行,高度随内容,没有翻转卡的预留留白) */
+.terms { display: flex; flex-direction: column; gap: 8px; }
+.term-item {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 12px; box-shadow: var(--shadow); overflow: hidden;
+  transition: border-color .2s;
 }
-.flip[aria-pressed="true"] .flip-inner { transform: rotateY(180deg); }
-.flip-face {
-  grid-area: 1 / 1; backface-visibility: hidden; -webkit-backface-visibility: hidden;
-  background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
-  padding: 14px; display: flex; flex-direction: column; justify-content: center;
-  box-shadow: var(--shadow); overflow-wrap: anywhere;
+.term-item.open { border-color: color-mix(in srgb, var(--primary) 45%, var(--border)); }
+.term-q {
+  width: 100%; display: flex; align-items: center; gap: 10px;
+  padding: 11px 14px; background: none; border: none; cursor: pointer;
+  text-align: left; user-select: none;
 }
-.flip-front .term { font-weight: 700; font-size: 15px; color: var(--primary); }
-.flip-front .hint { margin-top: 8px; font-size: 11px; color: var(--muted); }
-.flip-back { transform: rotateY(180deg); background: var(--primary-soft); }
-.flip-back .ans { font-size: 13px; white-space: pre-line; }
+.term-q:hover .t { text-decoration: underline; text-underline-offset: 3px; }
+.term-q::before {
+  content: ""; width: 7px; height: 7px; border-radius: 2px; flex: none;
+  background: var(--primary); transform: rotate(45deg);
+}
+.term-q .t { font-weight: 700; font-size: 14.5px; color: var(--primary); overflow-wrap: anywhere; }
+.term-q .reveal { margin-left: auto; font-size: 11px; color: var(--muted); flex: none; display: flex; align-items: center; gap: 4px; }
+.term-q .reveal .arrow { display: inline-block; transition: transform .25s; }
+.term-item.open .term-q .reveal .arrow { transform: rotate(90deg); }
+/* 与问答折叠同款 grid 0fr 展开动画 */
+.term-a { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .3s ease; }
+.term-item.open .term-a { grid-template-rows: 1fr; }
+.term-a-inner {
+  overflow: hidden; min-height: 0;
+  font-size: 13.5px; white-space: pre-line; overflow-wrap: anywhere;
+  border-top: 1px dashed transparent;
+  padding: 0 14px 0 31px;
+  visibility: hidden; transition: visibility 0s .3s, padding .3s ease;
+}
+.term-item.open .term-a-inner {
+  border-top-color: var(--border); padding: 10px 14px 12px 31px;
+  visibility: visible; transition: visibility 0s, padding .3s ease;
+}
 
 /* 问答折叠(语义 button + grid 0fr 现代展开动画) */
 .qa { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }

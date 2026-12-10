@@ -191,27 +191,34 @@ function navButton(label, onClick) {
   return b;
 }
 
+/* 名词词条:紧凑展开式(收起只占一行,高度随内容,无预留留白) */
 function buildCards(sec) {
-  const grid = document.createElement("div");
-  grid.className = "cards-grid";
+  const list = document.createElement("div");
+  list.className = "terms";
   sec.items.forEach((c) => {
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "flip";
-    btn.setAttribute("aria-pressed", "false");
-    /* 不设 aria-label:它会覆盖内容,导致读屏软件永远读不到答案 */
-    const inner = document.createElement("span");
-    inner.className = "flip-inner";
-    inner.innerHTML =
-      '<span class="flip-face flip-front"><span class="term"></span>' +
-      '<span class="hint">点击卡片查看答案 ↻</span></span>' +
-      '<span class="flip-face flip-back"><span class="ans"></span></span>';
-    inner.querySelector(".term").textContent = c.term;
-    inner.querySelector(".ans").textContent = c.ans;
-    btn.append(inner);
-    grid.append(btn);
+    const item = document.createElement("div");
+    item.className = "term-item";
+    const q = document.createElement("button");
+    q.type = "button";
+    q.className = "term-q";
+    q.setAttribute("aria-expanded", "false");
+    const t = document.createElement("span");
+    t.className = "t";
+    t.textContent = c.term;
+    const reveal = document.createElement("span");
+    reveal.className = "reveal";
+    reveal.innerHTML = '答案 <span class="arrow" aria-hidden="true">▸</span>';
+    q.append(t, reveal);
+    const a = document.createElement("div");
+    a.className = "term-a";
+    const ai = document.createElement("div");
+    ai.className = "term-a-inner";
+    ai.textContent = c.ans;
+    a.append(ai);
+    item.append(q, a);
+    list.append(item);
   });
-  return grid;
+  return list;
 }
 
 function buildQA(sec) {
@@ -295,10 +302,11 @@ function buildQuiz(sec) {
 
 /* ---------- 事件委托(每日视图内的全部交互) ---------- */
 $("daySections").addEventListener("click", (e) => {
-  const flip = e.target.closest(".flip");
-  if (flip) {
-    const on = flip.getAttribute("aria-pressed") === "true";
-    flip.setAttribute("aria-pressed", String(!on));
+  const termq = e.target.closest(".term-q");
+  if (termq) {
+    const item = termq.closest(".term-item");
+    const open = item.classList.toggle("open");
+    termq.setAttribute("aria-expanded", String(open));
     return;
   }
   const qaq = e.target.closest(".qa-q");
