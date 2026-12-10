@@ -150,10 +150,10 @@ button { font: inherit; color: inherit; }
 .section-head em { font-style: normal; font-size: 12px; color: var(--muted); }
 
 /* 卡片翻转(语义 button) */
-.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
-.flip { perspective: 900px; cursor: pointer; background: none; border: none; padding: 0; text-align: left; }
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(230px, 100%), 1fr)); gap: 10px; }
+.flip { min-width: 0; perspective: 900px; cursor: pointer; background: none; border: none; padding: 0; text-align: left; }
 .flip-inner {
-  position: relative; width: 100%; min-height: 120px; transform-style: preserve-3d;
+  display: block; position: relative; width: 100%; min-height: 120px; transform-style: preserve-3d;
   transition: transform .45s cubic-bezier(.4, .2, .2, 1);
 }
 .flip[aria-pressed="true"] .flip-inner { transform: rotateY(180deg); }
