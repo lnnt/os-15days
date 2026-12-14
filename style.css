@@ -183,7 +183,7 @@ button { font: inherit; color: inherit; }
 .term-item.open .term-a { grid-template-rows: 1fr; }
 .term-a-inner {
   overflow: hidden; min-height: 0;
-  font-size: 13.5px; white-space: pre-line; overflow-wrap: anywhere;
+  font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere;
   border-top: 1px dashed transparent;
   padding: 0 14px 0 31px;
   visibility: hidden; transition: visibility 0s .3s, padding .3s ease;
@@ -200,6 +200,8 @@ button { font: inherit; color: inherit; }
   width: 100%; padding: 13px 16px; cursor: pointer; display: flex; gap: 10px; align-items: baseline;
   font-weight: 600; font-size: 14px; user-select: none;
   background: none; border: none; text-align: left;
+  /* 题干含多行代码:pre-wrap 同时保留换行与缩进空格(pre-line 会折叠连续空格) */
+  white-space: pre-wrap; overflow-wrap: anywhere;
 }
 .qa-q::before { content: "Q"; color: var(--primary); font-weight: 800; flex: none; }
 .qa-q .arrow { margin-left: auto; color: var(--muted); transition: transform .25s; flex: none; }
@@ -211,7 +213,7 @@ button { font: inherit; color: inherit; }
 .qa.open .qa-a { grid-template-rows: 1fr; }
 .qa-a-inner {
   overflow: hidden; min-height: 0;
-  font-size: 13.5px; white-space: pre-line;
+  font-size: 13.5px; white-space: pre-wrap;
   border-top: 1px dashed transparent;
   /* 纵向 padding 随展开同步过渡,避免收起瞬间内容跳动;横向 padding 不影响 0fr 折叠 */
   padding: 0 16px 0 34px;
@@ -226,7 +228,7 @@ button { font: inherit; color: inherit; }
 /* 测验 */
 .quiz { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px 16px; }
 .quiz + .quiz { margin-top: 10px; }
-.quiz-q { font-weight: 600; font-size: 14px; margin-bottom: 10px; white-space: pre-line; }
+.quiz-q { font-weight: 600; font-size: 14px; margin-bottom: 10px; white-space: pre-wrap; }
 .quiz-opts { display: flex; flex-direction: column; gap: 8px; }
 .opt {
   text-align: left; border: 1.5px solid var(--border); background: var(--bg);
@@ -237,7 +239,7 @@ button { font: inherit; color: inherit; }
 .opt.correct { border-color: var(--accent); background: var(--primary-soft); background: color-mix(in srgb, var(--accent) 14%, var(--card)); font-weight: 600; }
 .opt.wrong { border-color: var(--danger); background: var(--primary-soft); background: color-mix(in srgb, var(--danger) 12%, var(--card)); }
 .quiz-explain {
-  margin-top: 10px; font-size: 13px; color: var(--muted); white-space: pre-line;
+  margin-top: 10px; font-size: 13px; color: var(--muted); white-space: pre-wrap;
   border-left: 3px solid var(--accent); padding-left: 10px; display: none;
 }
 .quiz.answered .quiz-explain { display: block; }
