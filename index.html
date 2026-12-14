@@ -9,14 +9,14 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%234f46e5'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E15%3C/text%3E%3C/svg%3E">
 <title>高级操作系统 · 15天渐进式学习</title>
 <link rel="stylesheet" href="style.css">
+<link rel="speculationrules" href="speculation-rules.json">
 </head>
 <body>
 <div class="app">
   <header class="topbar">
-    <button id="btnBack" class="btn-back" hidden aria-label="返回">←</button>
     <div class="topbar-title">
-      <h1 id="pageTitle">高级操作系统</h1>
-      <p id="pageSub">15 天渐进式学习</p>
+      <h1>高级操作系统</h1>
+      <p>15 天渐进式学习</p>
     </div>
     <div class="progress-ring" id="progressRing" role="img" aria-label="总进度 0%">
       <svg viewBox="0 0 36 36">
@@ -28,38 +28,19 @@
   </header>
 
   <main id="main">
-    <!-- 首页视图 -->
-    <section id="homeView">
-      <div class="hero">
-        <p class="hero-tip">每天 10~20 分钟,15 天吃透核心考点:概念 → 原理 → 大题 → 总复习。</p>
-      </div>
-      <div class="stats" id="statsBar"></div>
-      <div class="day-grid" id="dayGrid"></div>
-      <div class="settings">
-        <label class="switch-row" for="lockToggle">
-          <span>顺序解锁(完成当天后解锁下一天)</span>
-          <input type="checkbox" id="lockToggle" checked>
-          <span class="switch" aria-hidden="true"></span>
-        </label>
-        <button id="btnReset" class="btn-danger" type="button">重置全部进度</button>
-      </div>
-    </section>
-
-    <!-- 每日视图 -->
-    <section id="dayView" hidden>
-      <div class="day-head">
-        <p class="day-badge" id="dayBadge" aria-hidden="true">D1</p>
-        <div>
-          <h2 id="dayTitle"></h2>
-          <p id="dayGoal"></p>
-        </div>
-      </div>
-      <div id="daySections"></div>
-      <div class="day-actions">
-        <button id="btnComplete" class="btn-primary" type="button">完成今日学习 ✓</button>
-      </div>
-      <nav class="day-nav" id="dayNav" aria-label="前后天导航"></nav>
-    </section>
+    <div class="hero">
+      <p class="hero-tip">每天 10~20 分钟,15 天吃透核心考点:概念 → 原理 → 大题 → 总复习。</p>
+    </div>
+    <div class="stats" id="statsBar"></div>
+    <div class="day-grid" id="dayGrid"></div>
+    <div class="settings">
+      <label class="switch-row" for="lockToggle">
+        <span>顺序解锁(完成当天后解锁下一天)</span>
+        <input type="checkbox" id="lockToggle" checked>
+        <span class="switch" aria-hidden="true"></span>
+      </label>
+      <button id="btnReset" class="btn-danger" type="button">重置全部进度</button>
+    </div>
   </main>
 
   <footer class="footer">基于《高级操作系统》复习资料整理 · 进度保存在本机浏览器</footer>
@@ -76,6 +57,6 @@
   </div>
 </dialog>
 
-<script type="module" src="app.js"></script>
+<script type="module" src="app.js" blocking="render"></script>
 </body>
 </html>

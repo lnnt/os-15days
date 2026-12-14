@@ -1,0 +1,5 @@
+{
+  "prefetch": [
+    { "where": { "href_matches": "/*.html" }, "eagerness": "moderate" }
+  ]
+}
