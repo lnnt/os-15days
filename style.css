@@ -383,7 +383,7 @@ a.btn-primary { display: inline-block; text-decoration: none; }
 .art-body { margin: 18px auto; max-width: 580px; text-align: center; }
 .art-body .strip { display: flex; gap: 3px; margin: 6px 0; }
 .art-body .strip span {
-  flex-basis: 0;
+  flex: 1 1 0;
   min-width: 0;
   padding: 12px 0;
   border-radius: 9px;

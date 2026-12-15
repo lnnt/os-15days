@@ -1,7 +1,7 @@
 // 仅使用本地课程文案。每行的数字表示相对宽度。
 function strip(...cells) {
   return '<div class="strip">' + cells.map(([label, size = 1, tone = "blue"]) =>
-    `<span class="${tone}" style="flex-grow:${size}">${label}</span>`).join("") + '</div>';
+    `<span class="${tone}" data-weight="${size}">${label}</span>`).join("") + '</div>';
 }
 
 function grid(...rows) {
@@ -90,5 +90,8 @@ export function buildIllustration(day) {
   const figure = document.createElement("figure");
   figure.className = "example-art";
   figure.innerHTML = `<h3>${title}</h3><div class="art-body">${content}</div><figcaption>${note}</figcaption>`;
+  for (const cell of figure.querySelectorAll("[data-weight]")) {
+    cell.style.flexGrow = cell.dataset.weight;
+  }
   return figure;
 }
