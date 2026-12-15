@@ -1,3 +1,5 @@
+import { buildIllustration } from "./illustrations.js";
+import { buildGuide } from "./guides.js";
 /* 每日页:渲染当天内容、完成与前后天导航(day-N.html 通过 body data-day 指定天数) */
 import { DAYS, $, state, save, isDone, unlocked, renderRing, toast, dayDate, buildCards, buildQA, buildQuizSection, bindSections } from "./common.js";
 
@@ -23,7 +25,8 @@ function renderDay() {
   dateLine.textContent = `${dd.full} · ${dd.week}`;
 
   const frag = document.createDocumentFragment();
-  d.s.forEach((sec) => {
+  frag.append(buildGuide(i + 1));
+  d.s.forEach((sec, index) => {
     const wrap = document.createElement("div");
     wrap.className = "section";
     const head = document.createElement("div");
@@ -38,6 +41,7 @@ function renderDay() {
     else if (sec.k === "qa") wrap.append(...buildQA(sec));
     else wrap.append(buildQuizSection(sec));
     frag.append(wrap);
+    if (index === 0) frag.append(buildIllustration(i + 1));
   });
   $("daySections").replaceChildren(frag);
 
